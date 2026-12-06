@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inversor Experto - Sistema Experto</title>
+  <style>
+    :root {
+      --primary: #16325b;
+      --primary-light: #2274a5;
+      --accent: #0ea5e9;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe3ec;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+      --ok-bg: #f0fdf4;
+      --ok-border: #16a34a;
+      --ok-text: #166534;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(22, 50, 91, 0.08), 0 4px 10px -2px rgba(22, 50, 91, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(34, 116, 165, 0.10), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(22, 50, 91, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 28px 16px 48px;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #ffffff;
+      padding: 28px 32px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.98rem;
+      max-width: 640px;
+    }
+
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-light), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 26px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-light);
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-tag:first-child {
+      margin-top: 0;
+    }
+
+    .pregunta-item {
+      margin-bottom: 20px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fafcff;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pregunta-item:hover {
+      border-color: #b8cde0;
+    }
+
+    .pregunta-item.respondida {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .pregunta-titulo {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .opciones {
+      display: grid;
+      gap: 8px;
+    }
+
+    .opciones label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: all 0.16s ease;
+    }
+
+    .opciones label:hover {
+      background: #eff6ff;
+      border-color: var(--primary-light);
+      transform: translateX(2px);
+    }
+
+    .opciones label:has(input:checked) {
+      background: #e0f2fe;
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .opciones input[type="radio"] {
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    button.btn-primary {
+      flex: 1 1 260px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #ffffff;
+      border: none;
+      padding: 15px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 50, 91, 0.22);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    button.btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    button.btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 15px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button.btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    #resultados {
+      display: none;
+    }
+
+    .resultados-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .resultados-header h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+
+    .status-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .status-pill.emitida {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #86efac;
+    }
+
+    .status-pill.bloqueada {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fca5a5;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 11px;
+    }
+
+    .metric span {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .metric strong {
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .alerta {
+      padding: 14px 18px;
+      border-left: 4px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+    }
+
+    .alerta.bloqueo {
+      border-left-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .recomendacion-box {
+      padding: 20px;
+      border: 1px solid #bbf7d0;
+      border-left: 5px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-radius: 11px;
+      margin-top: 14px;
+    }
+
+    .recomendacion-box strong {
+      font-size: 1.15rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .recomendacion-box ul {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+
+    .recomendacion-box li {
+      margin-bottom: 4px;
+    }
+
+    .recomendacion-box small {
+      display: block;
+      opacity: 0.88;
+      border-top: 1px solid rgba(22, 101, 52, 0.18);
+      padding-top: 10px;
+    }
+
+    .traza-title {
+      margin-top: 22px;
+      margin-bottom: 10px;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .reglas-list {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 11px;
+      border: 1px solid #1e293b;
+    }
+
+    .reglas-list div {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .reglas-list div:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 22px 20px; }
+      header h1 { font-size: 1.5rem; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-badge">Sistema Experto • Lógica de Producción</div>
+    <h1>INVERSOR EXPERTO</h1>
+    <p>Evaluación orientativa del perfil de riesgo de inversión, capacidad financiera, ingresos y endeudamiento.</p>
+  </header>
+
+  <div class="progress-card" aria-live="polite">
+    <div class="progress-top">
+      <span id="texto-progreso">Respondidas: 0 de 12 preguntas</span>
+      <span id="porcentaje-progreso">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="barra-progreso"></div>
+    </div>
+  </div>
+
+  <form id="quizForm" class="card">
+    <div id="contenedor-preguntas"></div>
+    <div class="actions-row">
+      <button type="submit" class="btn-primary">Evaluar Perfil con Motor de Inferencia</button>
+      <button type="button" id="btn-limpiar" class="btn-secondary">Limpiar respuestas</button>
+    </div>
+  </form>
+
+  <div id="resultados" class="card">
+    <div class="resultados-header">
+      <h2>Diagnóstico del Sistema Experto</h2>
+      <span id="badge-estado" class="status-pill"></span>
+    </div>
+    <div class="grid-metrics" id="metricas"></div>
+    <div id="contenedor-advertencias"></div>
+    <div id="contenedor-recomendacion"></div>
+
+    <h3 class="traza-title">Explicación de Inferencia (Reglas Disparadas)</h3>
+    <div class="reglas-list" id="traza-reglas"></div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. BASE DE CONOCIMIENTO (Cuestionario y Catálogo de Instrumentos)
+  // =========================================================================
+  const PREGUNTAS = [
+    { id: "p1", texto: "1. ¿Cuál es tu principal objetivo al invertir?", opciones: ["Proteger mi dinero", "Equilibrio entre seguridad y crecimiento", "Crecimiento del capital"] },
+    { id: "p2", texto: "2. ¿Qué pérdida temporal aceptarías?", opciones: ["Hasta 2%", "Entre 3% y 10%", "Más del 10%"] },
+    { id: "p3", texto: "3. Si tu inversión pierde 10%, ¿qué harías?", opciones: ["Retiraría mi dinero", "Esperaría", "Mantendría o invertiría más"] },
+    { id: "p4", texto: "4. ¿Qué tan cómodo te sentirías con fluctuaciones en el valor?", opciones: ["Incómodo", "Moderadamente cómodo", "Cómodo"] },
+    { id: "p5", texto: "5. ¿Qué alternativa elegirías?", opciones: ["Rendimiento menor y más previsible", "Equilibrio entre rendimiento y riesgo", "Mayor rendimiento potencial con mayor riesgo"] },
+    { id: "p6", texto: "6. Si el mercado presenta una caída importante, ¿cómo reaccionarías?", opciones: ["Vendería mis inversiones", "Esperaría a que se recupere", "Mantendría mi estrategia de largo plazo"] },
+    { id: "p7", texto: "7. ¿Durante cuánto tiempo puedes mantener tu dinero invertido?", opciones: ["Menos de 1 año (Corto)", "De 1 a 5 años (Medio)", "Más de 5 años (Largo)"] },
+    { id: "p8", texto: "8. ¿Qué experiencia tienes en inversiones?", opciones: ["Ninguna", "Básica", "Amplia"] },
+    { id: "p9", texto: "9. ¿Cómo describirías la estabilidad de tus ingresos?", opciones: ["Variables o inestables", "Relativamente estables", "Estables"] },
+    { id: "p10", texto: "10. ¿Cuentas con un fondo de emergencia?", opciones: ["No tengo", "Menos de 3 meses de gastos", "De 3 a 6 meses o más"] },
+    { id: "p11", texto: "11. ¿Cómo describirías tu rango de ingresos mensuales frente a tus gastos?", opciones: ["Ajustado o insuficiente para cubrir gastos básicos", "Cubre gastos básicos con margen moderado", "Holgado / buen margen de ahorro mensual"] },
+    { id: "p12", texto: "12. ¿Qué proporción de tus ingresos mensuales destinas al pago de deudas?", opciones: ["Más del 40% (Endeundamiento alto)", "Entre 15% y 40% (Endeundamiento moderado)", "Menos del 15% o sin deudas (Endeundamiento bajo)"] }
+  ];
+
+  const CONOCIMIENTO_INSTRUMENTOS = {
+    conservador: {
+      descripcion: "Busca proteger su capital con baja exposición a volatilidad.",
+      categorias: "Instrumentos de renta fija e instrumentos gubernamentales.",
+      ejemplos: ["CETES con plazo adecuado", "Bonos gubernamentales", "Fondos de deuda de corto plazo"]
+    },
+    moderado: {
+      descripcion: "Busca equilibrio entre riesgo y rendimiento.",
+      categorias: "Combinación de renta fija y renta variable.",
+      ejemplos: ["Fondos de deuda", "Fondos de inversión mixta", "Fondos diversificados de acciones"]
+    },
+    agresivo: {
+      descripcion: "Acepta mayor riesgo para buscar crecimiento a largo plazo.",
+      categorias: "Categorías diversificadas de renta variable.",
+      ejemplos: ["Fondos de acciones", "ETF de renta variable", "Instrumentos del mercado de capitales"]
+    }
+  };
+
+  // =========================================================================
+  // 2. REGLAS DE PRODUCCIÓN (SI -> ENTONCES)
+  // =========================================================================
+  const REGLAS_PRODUCCION = [
+    // R1 - R3: Perfil por tolerancia al riesgo (6 a 18 pts)
+    {
+      id: "R1",
+      descripcion: "Puntaje de tolerancia entre 6 y 9 -> Perfil Conservador",
+      condicion: (h) => !h.perfil_tolerancia && h.puntaje_riesgo >= 6 && h.puntaje_riesgo <= 9,
+      accion: (h) => { h.perfil_tolerancia = "conservador"; }
+    },
+    {
+      id: "R2",
+      descripcion: "Puntaje de tolerancia entre 10 y 14 -> Perfil Moderado",
+      condicion: (h) => !h.perfil_tolerancia && h.puntaje_riesgo >= 10 && h.puntaje_riesgo <= 14,
+      accion: (h) => { h.perfil_tolerancia = "moderado"; }
+    },
+    {
+      id: "R3",
+      descripcion: "Puntaje de tolerancia entre 15 y 18 -> Perfil Agresivo",
+      condicion: (h) => !h.perfil_tolerancia && h.puntaje_riesgo >= 15 && h.puntaje_riesgo <= 18,
+      accion: (h) => { h.perfil_tolerancia = "agresivo"; }
+    },
+
+    // R4 - R6: Capacidad financiera (3 a 9 pts)
+    {
+      id: "R4",
+      descripcion: "Puntaje de capacidad entre 3 y 4 -> Capacidad Financiera Baja",
+      condicion: (h) => !h.capacidad && h.puntaje_capacidad >= 3 && h.puntaje_capacidad <= 4,
+      accion: (h) => { h.capacidad = "baja"; }
+    },
+    {
+      id: "R5",
+      descripcion: "Puntaje de capacidad entre 5 y 7 -> Capacidad Financiera Media",
+      condicion: (h) => !h.capacidad && h.puntaje_capacidad >= 5 && h.puntaje_capacidad <= 7,
+      accion: (h) => { h.capacidad = "media"; }
+    },
+    {
+      id: "R6",
+      descripcion: "Puntaje de capacidad entre 8 y 9 -> Capacidad Financiera Alta",
+      condicion: (h) => !h.capacidad && h.puntaje_capacidad >= 8 && h.puntaje_capacidad <= 9,
+      accion: (h) => { h.capacidad = "alta"; }
+    },
+
+    // R10: Bloqueo por capacidad financiera baja
+    {
+      id: "R10",
+      descripcion: "Capacidad financiera baja -> Bloquear recomendación y priorizar estabilidad",
+      condicion: (h) => h.capacidad === "baja" && !h.estado_recomendacion,
+      accion: (h) => {
+        h.estado_recomendacion = "bloqueada";
+        h.advertencias.push({
+          tipo: "bloqueo",
+          texto: "CAPACIDAD FINANCIERA BAJA: No se emite recomendación de inversión. Prioriza estabilizar tus ingresos y construir un fondo de emergencia (3 a 6 meses de gastos)."
+        });
+      }
+    },
+
+    // R7 - R9 y R11: Reglas de recomendación base
+    {
+      id: "R7",
+      descripcion: "Perfil conservador y capacidad media/alta -> Recomendar renta fija",
+      condicion: (h) => h.perfil_tolerancia === "conservador" && ["media", "alta"].includes(h.capacidad) && !h.estado_recomendacion,
+      accion: (h) => { h.estado_recomendacion = "emitida"; h.perfil_final = "conservador"; }
+    },
+    {
+      id: "R8",
+      descripcion: "Perfil moderado y capacidad media/alta -> Recomendar combinación renta fija y variable",
+      condicion: (h) => h.perfil_tolerancia === "moderado" && ["media", "alta"].includes(h.capacidad) && !h.estado_recomendacion,
+      accion: (h) => { h.estado_recomendacion = "emitida"; h.perfil_final = "moderado"; }
+    },
+    {
+      id: "R9",
+      descripcion: "Perfil agresivo y capacidad alta -> Recomendar renta variable diversificada",
+      condicion: (h) => h.perfil_tolerancia === "agresivo" && h.capacidad === "alta" && !h.estado_recomendacion,
+      accion: (h) => { h.estado_recomendacion = "emitida"; h.perfil_final = "agresivo"; }
+    },
+    {
+      id: "R11",
+      descripcion: "Perfil agresivo y capacidad media -> Ajuste prudencial a perfil moderado",
+      condicion: (h) => h.perfil_tolerancia === "agresivo" && h.capacidad === "media" && !h.estado_recomendacion,
+      accion: (h) => {
+        h.estado_recomendacion = "emitida";
+        h.perfil_final = "moderado";
+        h.advertencias.push({
+          tipo: "aviso",
+          texto: "AJUSTE PRUDENCIAL: Aunque tu tolerancia al riesgo es agresiva, tu capacidad financiera es media. Se ajusta la recomendación a perfil MODERADO."
+        });
+      }
+    },
+
+    // R14_DEUDA: Control por nivel de deuda (rango > 40% del ingreso)
+    {
+      id: "R14_DEUDA",
+      descripcion: "Deudas > 40% del ingreso -> Advertencia de endeudamiento y límite a perfil conservador",
+      condicion: (h) => h.nivel_deuda === "alto" && !h.regla_deuda_aplicada,
+      accion: (h) => {
+        h.regla_deuda_aplicada = true;
+        if (h.estado_recomendacion === "emitida" && h.perfil_final !== "conservador") {
+          h.perfil_final = "conservador";
+        }
+        h.advertencias.push({
+          tipo: h.estado_recomendacion === "bloqueada" ? "bloqueo" : "aviso",
+          texto: "ENDEUDAMIENTO ALTO (>40% del ingreso): Evalúa reducir deudas de alto costo antes de asumir volatilidad. Si procede invertir, se limita a un enfoque CONSERVADOR."
+        });
+      }
+    },
+
+    // R15_INGRESO: Control por rango de ingreso ajustado
+    {
+      id: "R15_INGRESO",
+      descripcion: "Rango de ingreso ajustado/insuficiente -> Advertencia de liquidez y flujo mensual",
+      condicion: (h) => h.rango_ingreso === "ajustado" && !h.regla_ingreso_aplicada,
+      accion: (h) => {
+        h.regla_ingreso_aplicada = true;
+        h.advertencias.push({
+          tipo: "aviso",
+          texto: "INGRESO MENSUAL AJUSTADO: Asegúrate de cubrir tus gastos esenciales y mantener liquidez disponible antes de destinar recursos a inversiones."
+        });
+      }
+    },
+
+    // R12: Horizonte corto
+    {
+      id: "R12",
+      descripcion: "Horizonte corto (< 1 año) -> Advertencia de liquidez",
+      condicion: (h) => h.horizonte === "corto" && !h.advertencia_horizonte,
+      accion: (h) => {
+        h.advertencia_horizonte = true;
+        h.advertencias.push({
+          tipo: "aviso",
+          texto: "HORIZONTE CORTO: Necesitas disponer de tu dinero en menos de 1 año. Evita instrumentos volátiles o de plazos largos."
+        });
+      }
+    },
+
+    // R13_EXP: Sin experiencia previa
+    {
+      id: "R13_EXP",
+      descripcion: "Sin experiencia previa -> Nota educativa",
+      condicion: (h) => h.experiencia === "ninguna" && !h.nota_experiencia,
+      accion: (h) => {
+        h.nota_experiencia = true;
+        h.advertencias.push({
+          tipo: "aviso",
+          texto: "EXPERIENCIA NULA: Te recomendamos conocer las comisiones, riesgos y reglas de liquidez antes de invertir."
+        });
+      }
+    }
+  ];
+
+  // =========================================================================
+  // 3. MOTOR DE INFERENCIA (Encadenamiento hacia adelante)
+  // =========================================================================
+  class MotorInferencia {
+    constructor(reglas) {
+      this.reglas = reglas;
+      this.reglasDisparadas = [];
+    }
+
+    ejecutar(baseHechos) {
+      this.reglasDisparadas = [];
+      let huboCambios = true;
+
+      while (huboCambios) {
+        huboCambios = false;
+        for (const regla of this.reglas) {
+          const yaDisparada = this.reglasDisparadas.some(r => r.id === regla.id);
+          if (!yaDisparada && regla.condicion(baseHechos)) {
+            regla.accion(baseHechos);
+            this.reglasDisparadas.push({ id: regla.id, descripcion: regla.descripcion });
+            huboCambios = true;
+          }
+        }
+      }
+    }
+  }
+
+  // Renderizado dinámico del cuestionario con agrupamiento visual por bloque
+  const contenedor = document.getElementById("contenedor-preguntas");
+  PREGUNTAS.forEach((p, index) => {
+    if (index === 0) {
+      contenedor.insertAdjacentHTML("beforeend", `<div class="section-tag">Bloque 1 • Tolerancia y Preferencias frente al Riesgo</div>`);
+    } else if (index === 6) {
+      contenedor.insertAdjacentHTML("beforeend", `<div class="section-tag">Bloque 2 • Capacidad Financiera, Ingresos y Deudas</div>`);
+    }
+
+    const div = document.createElement("div");
+    div.className = "pregunta-item";
+    div.dataset.preguntaId = p.id;
+    div.innerHTML = `<span class="pregunta-titulo">${p.texto}</span><div class="opciones">` +
+      p.opciones.map((op, idx) => `
+        <label>
+          <input type="radio" name="${p.id}" value="${idx + 1}" required />
+          <span>${op}</span>
+        </label>
+      `).join("") + `</div>`;
+    contenedor.appendChild(div);
+  });
+
+  // Actualización visual del progreso al responder
+  function actualizarProgreso() {
+    let respondidas = 0;
+    for (let i = 1; i <= 12; i++) {
+      const checked = document.querySelector(`input[name="p${i}"]:checked`);
+      const card = document.querySelector(`.pregunta-item[data-pregunta-id="p${i}"]`);
+      if (checked) {
+        respondidas++;
+        card?.classList.add("respondida");
+      } else {
+        card?.classList.remove("respondida");
+      }
+    }
+    const pct = Math.round((respondidas / 12) * 100);
+    document.getElementById("texto-progreso").textContent = `Respondidas: ${respondidas} de 12 preguntas`;
+    document.getElementById("porcentaje-progreso").textContent = `${pct}%`;
+    document.getElementById("barra-progreso").style.width = `${pct}%`;
+  }
+
+  document.getElementById("quizForm").addEventListener("change", actualizarProgreso);
+
+  document.getElementById("btn-limpiar").addEventListener("click", () => {
+    document.getElementById("quizForm").reset();
+    document.getElementById("resultados").style.display = "none";
+    actualizarProgreso();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Manejo del envío del formulario
+  document.getElementById("quizForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const resp = {};
+    for (let i = 1; i <= 12; i++) {
+      resp[`p${i}`] = parseInt(formData.get(`p${i}`), 10);
+    }
+
+    const mapaHorizonte = { 1: "corto", 2: "medio", 3: "largo" };
+    const mapaExperiencia = { 1: "ninguna", 2: "basica", 3: "amplia" };
+    const mapaIngreso = { 1: "ajustado", 2: "moderado", 3: "holgado" };
+    const mapaDeuda = { 1: "alto", 2: "moderado", 3: "bajo" };
+
+    const memoriaTrabajo = {
+      puntaje_riesgo: resp.p1 + resp.p2 + resp.p3 + resp.p4 + resp.p5 + resp.p6,
+      puntaje_capacidad: resp.p7 + resp.p9 + resp.p10,
+      horizonte: mapaHorizonte[resp.p7],
+      experiencia: mapaExperiencia[resp.p8],
+      rango_ingreso: mapaIngreso[resp.p11],
+      nivel_deuda: mapaDeuda[resp.p12],
+      advertencias: []
+    };
+
+    const motor = new MotorInferencia(REGLAS_PRODUCCION);
+    motor.ejecutar(memoriaTrabajo);
+
+    const badge = document.getElementById("badge-estado");
+    const emitida = memoriaTrabajo.estado_recomendacion === "emitida";
+    badge.className = `status-pill ${emitida ? "emitida" : "bloqueada"}`;
+    badge.textContent = emitida ? "Recomendación emitida" : "Recomendación bloqueada";
+
+    document.getElementById("metricas").innerHTML = `
+      <div class="metric"><span>Tolerancia al Riesgo</span><strong>${memoriaTrabajo.perfil_tolerancia.toUpperCase()} (${memoriaTrabajo.puntaje_riesgo}/18 pts)</strong></div>
+      <div class="metric"><span>Capacidad Financiera</span><strong>${memoriaTrabajo.capacidad.toUpperCase()} (${memoriaTrabajo.puntaje_capacidad}/9 pts)</strong></div>
+      <div class="metric"><span>Ingreso / Deuda</span><strong>Ingreso: ${memoriaTrabajo.rango_ingreso.toUpperCase()} | Deuda: ${memoriaTrabajo.nivel_deuda.toUpperCase()}</strong></div>
+    `;
+
+    document.getElementById("contenedor-advertencias").innerHTML = memoriaTrabajo.advertencias
+      .map(a => `<div class="alerta ${a.tipo === 'bloqueo' ? 'bloqueo' : ''}">${a.texto}</div>`)
+      .join("");
+
+    const recBox = document.getElementById("contenedor-recomendacion");
+    if (memoriaTrabajo.estado_recomendacion === "emitida") {
+      const info = CONOCIMIENTO_INSTRUMENTOS[memoriaTrabajo.perfil_final];
+      recBox.innerHTML = `
+        <div class="recomendacion-box">
+          <strong>Perfil Recomendado: ${memoriaTrabajo.perfil_final.toUpperCase()}</strong>
+          <p>${info.descripcion}</p>
+          <p><strong>Categorías:</strong> ${info.categorias}</p>
+          <ul>${info.ejemplos.map(ej => `<li>${ej}</li>`).join("")}</ul>
+          <small>Propósito educativo (CONDUSEF / CNBV). Recuerda diversificar y revisar comisiones.</small>
+        </div>
+      `;
+    } else {
+      recBox.innerHTML = "";
+    }
+
+    document.getElementById("traza-reglas").innerHTML = motor.reglasDisparadas
+      .map(r => `<div>[${r.id}] ${r.descripcion}</div>`)
+      .join("");
+
+    const resDiv = document.getElementById("resultados");
+    resDiv.style.display = "block";
+    resDiv.scrollIntoView({ behavior: "smooth" });
+  });
+</script>
+
+</body>
+</html>
